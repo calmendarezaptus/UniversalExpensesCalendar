@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
+import { monedaBase } from '../lib/monedas'
 
 type SortDirection = 'asc' | 'desc'
 type SortConfig = { key: keyof Expense | null, direction: SortDirection }
@@ -209,7 +210,7 @@ export function ExpenseList({ events, orgId, onEventClick, onEdit, onDelete }: E
             {TIPO_LABEL[evt.tipo] || evt.tipo}
           </span>
         </td>
-        <td className="px-4 py-3 whitespace-nowrap text-center text-slate-600 font-medium text-xs">{evt.moneda || 'MXN'}</td>
+        <td className="px-4 py-3 whitespace-nowrap text-center text-slate-600 font-medium text-xs">{evt.moneda || monedaBase()}</td>
         <td className="px-4 py-3 whitespace-nowrap text-right font-bold text-slate-700">{formatMoney(evt.monto || 0)}</td>
         <td className="px-4 py-3 whitespace-nowrap text-center">
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full border ${statusBadgeClass(evt.status)}`}>
@@ -233,7 +234,7 @@ export function ExpenseList({ events, orgId, onEventClick, onEdit, onDelete }: E
   const HEADERS = ['Fecha', 'Categoría', 'Abogado', 'Cliente', 'Proyecto', 'Descripción', 'Tipo', 'Pagado por', 'Moneda', 'Monto', 'Estado']
   const rowValues = (evt: Expense) => [
     evt.fecha, evt.categoria_nombre || '', evt.abogado_nombre || '', evt.cliente_nombre, evt.proyecto_nombre, evt.descripcion || '',
-    TIPO_LABEL[evt.tipo] || evt.tipo, PAGADO_POR_LABEL[evt.pagado_por] || evt.pagado_por, evt.moneda || 'MXN',
+    TIPO_LABEL[evt.tipo] || evt.tipo, PAGADO_POR_LABEL[evt.pagado_por] || evt.pagado_por, evt.moneda || monedaBase(),
   ]
 
   const exportToCSV = () => {
