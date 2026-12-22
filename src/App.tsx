@@ -14,7 +14,9 @@ import type { Proyecto } from './hooks/useProyectos'
 import type { Abogado } from './hooks/useAbogados'
 import { useAbogados } from './hooks/useAbogados'
 import { deleteExpense, entryUrl, fetchExpenses } from './lib/api'
-import { useMonedas } from '@/lib/monedas'
+import { ordenMonedas, useMonedas } from '@/lib/monedas'
+import { BarraTotales } from './components/BarraTotales'
+import { calcularTotales, cobradoDe, coincideFolio, enPeriodo, hayCobrado } from './lib/totales'
 
 type ViewType = 'month' | 'week' | 'day'
 type DisplayMode = 'list' | 'calendar'
@@ -29,7 +31,11 @@ function writeStored(key: string, value: unknown) {
 function App() {
   const [orgId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('organization_id'))
   // Moneda base del despacho: colores y valores por omisión (DOP en Ríos Legal; MXN si no llega).
-  useMonedas(orgId)
+  const monedasDespacho = useMonedas(orgId)
+  // Filtro por folio (id del registro): búsqueda exacta, aplica al listado y al calendario.
+  const [folio, setFolio] = useState('')
+  // Lo que el listado deja ver con sus propios filtros (para los totales).
+  const [visiblesLista, setVisiblesLista] = useState<Expense[] | null>(null)
   const [events, setEvents] = useState<Expense[]>([])
   const [selectedEvent, setSelectedEvent] = useState<Expense | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -60,6 +66,7 @@ function App() {
 
   const globalFilteredEvents = useMemo(() => {
     let filtered = events
+    if (folio.trim()) filtered = filtered.filter(e => coincideFolio(folio, e.id))
     if (selectedClients.length > 0) {
       const clientIds = new Set(selectedClients.map(c => c.cliente_id || c.id))
       filtered = filtered.filter(evt => clientIds.has(evt.cliente_id))
@@ -81,7 +88,7 @@ function App() {
       })
     }
     return filtered
-  }, [events, selectedClients, selectedProjects, selectedLawyers, abogados])
+  }, [events, selectedClients, selectedProjects, selectedLawyers, abogados, folio])
 
   const [currentDate, setCurrentDate] = useState<Date>(() => {
     const saved = readStored<string | null>('aptus_exp_current_date', null)
@@ -147,6 +154,11 @@ function App() {
     if (result.alreadyGone) showModal('Gasto ya eliminado', 'El gasto ya no existía en Aptus; se quitó del listado.', 'info')
   }
 
+  // Totales de lo que se ve: en el listado, lo que dejan sus filtros; en el calendario, el periodo de la vista.
+  const filasTotales = displayMode === 'list' ? (visiblesLista ?? globalFilteredEvents) : globalFilteredEvents.filter(e => enPeriodo(e.fecha, currentDate, view))
+  const totales = calcularTotales(filasTotales.map(e => ({ moneda: e.moneda || monedasDespacho.base, importe: e.monto || 0, facturable: Number(e.facturable ?? 1) === 1 && e.status !== 'no_facturable', facturado: Number(e.facturado) === 1 || e.status === 'facturado', cobrado: cobradoDe(e as unknown as Record<string, unknown>) })), { conCobrado: hayCobrado(events as unknown as Record<string, unknown>[]), orden: ordenMonedas(monedasDespacho) })
+  const alcance = displayMode === 'list' ? 'del listado' : view === 'month' ? `de ${currentDate.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}` : view === 'week' ? 'de la semana' : 'del día'
+
   return (
     <div className="h-screen w-full flex items-center justify-center bg-slate-200/60 p-2 sm:p-4 font-sans overflow-hidden">
       <div className="w-full h-full max-w-[1900px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col relative border border-slate-200/60">
@@ -160,6 +172,8 @@ function App() {
           selectedLawyers={selectedLawyers} onLawyerSelect={setSelectedLawyers}
         />
 
+        <BarraTotales totales={totales} conHoras={false} folio={folio} onFolio={setFolio} ejemploFolio="45" alcance={alcance} />
+
         <div className="flex-1 flex overflow-auto bg-slate-50 relative custom-scrollbar">
           {isLoading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50 backdrop-blur-sm">
@@ -168,7 +182,7 @@ function App() {
           )}
 
           {displayMode === 'list' ? (
-            <ExpenseList events={globalFilteredEvents} orgId={orgId} onEventClick={setSelectedEvent} onEdit={handleEditEvent} onDelete={handleDeleteEvent} />
+            <ExpenseList onVisibles={setVisiblesLista} events={globalFilteredEvents} orgId={orgId} onEventClick={setSelectedEvent} onEdit={handleEditEvent} onDelete={handleDeleteEvent} />
           ) : (
             <>
               {view === 'month' && <MonthGrid events={globalFilteredEvents} currentDate={currentDate} onEventClick={setSelectedEvent} onEdit={handleEditEvent} onDelete={handleDeleteEvent} />}

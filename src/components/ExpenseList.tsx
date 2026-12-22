@@ -17,6 +17,7 @@ interface ExpenseListProps {
   events: Expense[]
   orgId?: string | null
   onEventClick?: (event: Expense) => void
+  onVisibles?: (rows: Expense[]) => void // lo que se ve con los filtros del listado (para los totales)
   onEdit?: (event: Expense) => void
   onDelete?: (event: Expense) => void
 }
@@ -36,7 +37,7 @@ function useStored<T>(key: string, initial: T): [T, React.Dispatch<React.SetStat
   return [value, setValue]
 }
 
-export function ExpenseList({ events, orgId, onEventClick, onEdit, onDelete }: ExpenseListProps) {
+export function ExpenseList({ events, orgId, onEventClick, onVisibles, onEdit, onDelete }: ExpenseListProps) {
   const id = orgId || new URLSearchParams(window.location.search).get('organization_id')
   const storageKey = (suffix: string) => id ? `aptus_expenselist_${suffix}_${id}` : `aptus_expenselist_${suffix}`
 
@@ -134,6 +135,7 @@ export function ExpenseList({ events, orgId, onEventClick, onEdit, onDelete }: E
     }
     return { processedEvents: result, groupedEvents: grouped }
   }, [events, sortConfig, dateRange, abogadoFilters, descFilter, statusFilter, tipoFilter, groupBy])
+  useEffect(() => { onVisibles?.(processedEvents) }, [processedEvents]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const renderSortIcon = (key: keyof Expense) => {
     if (sortConfig.key !== key) return null
@@ -187,7 +189,7 @@ export function ExpenseList({ events, orgId, onEventClick, onEdit, onDelete }: E
             <MoreVertical className="h-4 w-4" />
           </button>
         </td>
-        <td className={`px-4 py-3 whitespace-nowrap text-slate-600 font-medium ${isSubRow ? 'pl-6 border-l-[3px] border-l-brand-200' : ''}`}>{evt.fecha}</td>
+        <td className={`px-4 py-3 whitespace-nowrap text-slate-600 font-medium ${isSubRow ? 'pl-6 border-l-[3px] border-l-brand-200' : ''}`}>{evt.fecha}<div className="text-[10px] font-semibold text-slate-400" data-folio>#{evt.id}</div></td>
         <td className="px-4 py-3 text-slate-700 truncate max-w-[160px]" title={evt.categoria_nombre || ''}>{evt.categoria_nombre || <span className="text-slate-400">Sin categoría</span>}</td>
         <td className="px-4 py-3 whitespace-nowrap text-slate-800 font-medium">
           {evt.abogado_nombre ? (
