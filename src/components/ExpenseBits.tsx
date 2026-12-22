@@ -2,6 +2,7 @@ import { FileCheck, Receipt, RotateCcw } from 'lucide-react'
 import type { Expense } from '../types'
 import { isExpenseFacturado } from '../types'
 import { monedaBase } from '../lib/monedas'
+import { impuestoDespacho } from '../lib/perfil'
 
 // Piezas comunes de las tarjetas de gasto (mismo estilo que las tarjetas de tiempo).
 export function ExpenseAvatar({ evt, size = 'w-6 h-6', icon = 'h-3 w-3' }: { evt: Expense; size?: string; icon?: string }) {
@@ -41,7 +42,7 @@ export function BilledBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
 export function ReimbursementTag({ evt }: { evt: Expense }) {
   if (evt.tipo !== 'reembolso') return null
   return (
-    <span title="Reembolso: sin IVA" className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 leading-none shrink-0">
+    <span title={`Reembolso: sin ${impuestoDespacho()}`} className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1 py-0.5 leading-none shrink-0">
       <RotateCcw className="h-2.5 w-2.5" />
       <span>Reemb.</span>
     </span>

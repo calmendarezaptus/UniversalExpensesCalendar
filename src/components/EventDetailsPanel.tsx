@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import type { Expense } from '../types'
 import { PAGADO_POR_LABEL, STATUS_LABEL, TIPO_LABEL, isExpenseFacturado } from '../types'
 import { monedaBase } from '../lib/monedas'
+import { impuestoDespacho } from '../lib/perfil'
 
 interface EventDetailsPanelProps {
   event: Expense
@@ -88,7 +89,7 @@ export function EventDetailsPanel({ event, onClose, onEdit, onDelete }: EventDet
                 <span>Tipo:</span>
               </div>
               <span className={`font-semibold px-2 py-0.5 rounded ${event.tipo === 'reembolso' ? 'text-amber-700 bg-amber-50' : 'text-blue-700 bg-blue-100'}`}>
-                {TIPO_LABEL[event.tipo] || event.tipo} · {event.tipo === 'reembolso' ? 'sin IVA' : 'con IVA'}
+                {TIPO_LABEL[event.tipo] || event.tipo} · {event.tipo === 'reembolso' ? 'sin' : 'con'} {impuestoDespacho()}
               </span>
             </div>
             <div className="flex justify-between items-center text-sm">

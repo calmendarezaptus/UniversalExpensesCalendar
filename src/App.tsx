@@ -17,6 +17,7 @@ import { deleteExpense, entryUrl, fetchExpenses } from './lib/api'
 import { ordenMonedas, useMonedas } from '@/lib/monedas'
 import { BarraTotales } from './components/BarraTotales'
 import { calcularTotales, cobradoDe, coincideFolio, enPeriodo, hayCobrado } from './lib/totales'
+import { usePerfil } from '@/lib/perfil'
 
 type ViewType = 'month' | 'week' | 'day'
 type DisplayMode = 'list' | 'calendar'
@@ -29,6 +30,8 @@ function writeStored(key: string, value: unknown) {
 }
 
 function App() {
+  // Nombre del impuesto del despacho (IVA, ITBIS…) desde su perfil; los textos lo leen con impuestoDespacho().
+  usePerfil()
   const [orgId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('organization_id'))
   // Moneda base del despacho: colores y valores por omisión (DOP en Ríos Legal; MXN si no llega).
   const monedasDespacho = useMonedas(orgId)

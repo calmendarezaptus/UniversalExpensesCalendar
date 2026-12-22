@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { monedaBase } from '../lib/monedas'
+import { impuestoDespacho } from '../lib/perfil'
 
 type SortDirection = 'asc' | 'desc'
 type SortConfig = { key: keyof Expense | null, direction: SortDirection }
@@ -438,8 +439,8 @@ export function ExpenseList({ events, orgId, onEventClick, onVisibles, onEdit, o
                         <SelectTrigger className="h-8"><SelectValue placeholder="Todos" /></SelectTrigger>
                         <SelectContent className="bg-white border border-slate-200 shadow-lg z-50">
                           <SelectItem value="all">Todos</SelectItem>
-                          <SelectItem value="gasto">Gasto (con IVA)</SelectItem>
-                          <SelectItem value="reembolso">Reembolso (sin IVA)</SelectItem>
+                          <SelectItem value="gasto">Gasto (con {impuestoDespacho()})</SelectItem>
+                          <SelectItem value="reembolso">Reembolso (sin {impuestoDespacho()})</SelectItem>
                         </SelectContent>
                       </Select>
                       {renderGroupOption('tipo')}
